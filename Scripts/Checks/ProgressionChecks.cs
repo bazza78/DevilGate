@@ -29,7 +29,8 @@ public partial class ProgressionChecks : Node
             Check(OpeningGuidance.Next(r).Target=="outside_door" && OpeningGuidance.Next(r).Text.Contains("Woodland path"),"trained player directed to first battle");
             ui.ShowMagicTraining();panel=ui.TopPanel!;Check(!panel.FindChildren("*","Button",true,false).OfType<Button>().Any(b=>b.Text.StartsWith("Practice")),"training has no practice controls");
             Press(panel,"Confirm two skills");Check(panel.FindChildren("*","Label",true,false).OfType<Label>().Any(l=>l.Text.Contains("Woodland path")),"skill confirmation explains next destination");Press(panel,"Close");
-            ui.ShowDoorPanel();Check(ui.TopPanel!.GetNode<Label>("%BodyLabel").Text.Contains("Willow grove"),"exit description explains expanded route");Press(ui.TopPanel!,"Close");
+            ui.ShowDoorPanel();Check(!ui.TopPanel!.GetNode<Label>("%BodyLabel").Text.Contains("adventurers guild"),"exit stays neutral before PC visit");Press(ui.TopPanel!,"Close");
+            r.HomeComputerUsed=true;ui.ShowDoorPanel();Check(ui.TopPanel!.GetNode<Label>("%BodyLabel").Text.Contains("adventurers guild"),"exit description points to guild after PC visit");Press(ui.TopPanel!,"Close");
             r.LocationId="woodland";WoodlandBattle.Start(r);r.Character.Hp=12;
             ui.ShowWoodlandBattle();var battle=(WoodlandBattlePanel)ui.TopPanel!;battle.Dice=new Dice();
             var energy=battle.FindChildren("BattleEnergyBar","ProgressBar",true,false).OfType<ProgressBar>().Single();

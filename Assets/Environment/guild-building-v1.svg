@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <defs>
+    <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8d9ba1"/>
+      <stop offset=".55" stop-color="#6d7d84"/>
+      <stop offset="1" stop-color="#4c5c64"/>
+    </linearGradient>
+    <linearGradient id="stoneDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5d6d74"/>
+      <stop offset="1" stop-color="#3c4c54"/>
+    </linearGradient>
+    <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#33465a"/>
+      <stop offset="1" stop-color="#1f2c38"/>
+    </linearGradient>
+    <linearGradient id="timber" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5d4a34"/>
+      <stop offset="1" stop-color="#3e3222"/>
+    </linearGradient>
+    <linearGradient id="doorGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7de0cb"/>
+      <stop offset="1" stop-color="#2e8f80"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4d896"/>
+      <stop offset="1" stop-color="#c98f4e"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ground shadow -->
+  <ellipse cx="320" cy="472" rx="265" ry="15" fill="#0b141a" opacity=".4"/>
+
+  <!-- roof -->
+  <polygon points="66,182 320,52 574,182" fill="url(#roof)"/>
+  <polygon points="66,182 320,52 574,182 560,182 320,66 80,182" fill="#24313d" opacity=".55"/>
+  <line x1="320" y1="52" x2="320" y2="66" stroke="#b9a77c" stroke-width="4"/>
+  <rect x="238" y="118" width="26" height="52" fill="#31404e"/>
+  <rect x="252" y="112" width="10" height="10" fill="#4a5b68"/>
+  <rect x="376" y="118" width="26" height="52" fill="#31404e"/>
+  <rect x="390" y="112" width="10" height="10" fill="#4a5b68"/>
+
+  <!-- main stone block -->
+  <rect x="92" y="176" width="456" height="292" fill="url(#stone)"/>
+  <rect x="92" y="176" width="456" height="10" fill="#a7b4b8" opacity=".7"/>
+  <g stroke="#55666e" stroke-width="1.4" opacity=".5">
+    <line x1="92" y1="240" x2="548" y2="240"/>
+    <line x1="92" y1="300" x2="548" y2="300"/>
+    <line x1="92" y1="360" x2="548" y2="360"/>
+    <line x1="92" y1="420" x2="548" y2="420"/>
+    <line x1="170" y1="300" x2="170" y2="360"/>
+    <line x1="250" y1="360" x2="250" y2="420"/>
+    <line x1="390" y1="300" x2="390" y2="360"/>
+    <line x1="470" y1="360" x2="470" y2="420"/>
+    <line x1="330" y1="240" x2="330" y2="300"/>
+    <line x1="140" y1="176" x2="140" y2="240"/>
+    <line x1="500" y1="176" x2="500" y2="240"/>
+  </g>
+
+  <!-- timber upper storey -->
+  <rect x="112" y="192" width="416" height="104" fill="url(#timber)"/>
+  <g stroke="#2c2318" stroke-width="7">
+    <line x1="112" y1="192" x2="528" y2="192"/>
+    <line x1="112" y1="296" x2="528" y2="296"/>
+    <line x1="112" y1="192" x2="112" y2="296"/>
+    <line x1="528" y1="192" x2="528" y2="296"/>
+    <line x1="192" y1="192" x2="192" y2="296"/>
+    <line x1="272" y1="192" x2="272" y2="296"/>
+    <line x1="352" y1="192" x2="352" y2="296"/>
+    <line x1="432" y1="192" x2="432" y2="296"/>
+    <line x1="152" y1="192" x2="152" y2="296"/>
+    <line x1="232" y1="192" x2="232" y2="296"/>
+    <line x1="312" y1="192" x2="312" y2="296"/>
+    <line x1="392" y1="192" x2="392" y2="296"/>
+    <line x1="472" y1="192" x2="472" y2="296"/>
+  </g>
+  <!-- upper windows: warm arched lights between the beams -->
+  <g>
+    <path d="M162,286 L162,240 Q162,214 192,214 Q222,214 222,240 L222,286 Z" fill="url(#glass)"/>
+    <path d="M242,286 L242,240 Q242,214 272,214 Q302,214 302,240 L302,286 Z" fill="url(#glass)"/>
+    <path d="M322,286 L322,240 Q322,214 352,214 Q382,214 382,240 L382,286 Z" fill="url(#glass)"/>
+    <path d="M402,286 L402,240 Q402,214 432,214 Q462,214 462,240 L462,286 Z" fill="url(#glass)"/>
+    <path d="M482,286 L482,240 Q482,214 512,214 Q542,214 542,240 L542,286 Z" fill="url(#glass)"/>
+  </g>
+  <g stroke="#2c2318" stroke-width="4">
+    <line x1="192" y1="214" x2="192" y2="286"/>
+    <line x1="272" y1="214" x2="272" y2="286"/>
+    <line x1="352" y1="214" x2="352" y2="286"/>
+    <line x1="432" y1="214" x2="432" y2="286"/>
+    <line x1="512" y1="214" x2="512" y2="286"/>
+    <line x1="162" y1="250" x2="222" y2="250"/>
+    <line x1="242" y1="250" x2="302" y2="250"/>
+    <line x1="322" y1="250" x2="382" y2="250"/>
+    <line x1="402" y1="250" x2="462" y2="250"/>
+    <line x1="482" y1="250" x2="542" y2="250"/>
+  </g>
+
+  <!-- pennant garland under the eaves -->
+  <polygon points="120,306 520,306 520,314 500,326 480,314 460,326 440,314 420,326 400,314 380,326 360,314 340,326 320,314 300,326 280,314 260,326 240,314 220,326 200,314 180,326 160,314 140,326 120,314" fill="#2e5a5e"/>
+  <g fill="#e8c88e">
+    <circle cx="140" cy="314" r="3"/><circle cx="180" cy="314" r="3"/><circle cx="220" cy="314" r="3"/>
+    <circle cx="260" cy="314" r="3"/><circle cx="300" cy="314" r="3"/><circle cx="340" cy="314" r="3"/>
+    <circle cx="380" cy="314" r="3"/><circle cx="420" cy="314" r="3"/><circle cx="460" cy="314" r="3"/>
+    <circle cx="500" cy="314" r="3"/>
+  </g>
+
+  <!-- guild crest above the door -->
+  <circle cx="320" cy="330" r="24" fill="#1d2f38" stroke="#b9a77c" stroke-width="4"/>
+  <polyline points="320,312 332,330 320,348 308,330 320,312" fill="none" stroke="#7de0cb" stroke-width="3"/>
+  <polyline points="302,330 320,312 338,330 320,348 302,330" fill="none" stroke="#d7c397" stroke-width="3"/>
+  <circle cx="320" cy="330" r="4" fill="#e8c88e"/>
+
+  <!-- arched double door -->
+  <path d="M270,468 L270,392 Q270,352 320,346 Q370,352 370,392 L370,468 Z" fill="url(#doorGlow)"/>
+  <path d="M270,468 L270,392 Q270,352 320,346 Q370,352 370,392 L370,468 Z" fill="none" stroke="#16232b" stroke-width="6"/>
+  <line x1="320" y1="352" x2="320" y2="468" stroke="#16232b" stroke-width="5"/>
+  <rect x="283" y="392" width="13" height="13" fill="#d7c397"/>
+  <rect x="344" y="392" width="13" height="13" fill="#d7c397"/>
+  <path d="M288,380 Q320,362 352,380 L352,392 L288,392 Z" fill="#0f2b28" opacity=".85"/>
+  <path d="M288,380 Q320,362 352,380" fill="none" stroke="#7de0cb" stroke-width="3"/>
+  <ellipse cx="320" cy="420" rx="42" ry="34" fill="#ffd98f" opacity=".18"/>
+
+  <!-- lanterns -->
+  <g>
+    <line x1="238" y1="330" x2="238" y2="356" stroke="#2c2318" stroke-width="4"/>
+    <circle cx="238" cy="362" r="8" fill="#ffd98f"/>
+    <circle cx="238" cy="362" r="12" fill="#ffd98f" opacity=".22"/>
+    <rect x="232" y="352" width="12" height="5" fill="#2c2318"/>
+    <line x1="402" y1="330" x2="402" y2="356" stroke="#2c2318" stroke-width="4"/>
+    <circle cx="402" cy="362" r="8" fill="#ffd98f"/>
+    <circle cx="402" cy="362" r="12" fill="#ffd98f" opacity=".22"/>
+    <rect x="396" y="352" width="12" height="5" fill="#2c2318"/>
+  </g>
+
+  <!-- ground floor windows -->
+  <g>
+    <path d="M150,436 L150,378 Q150,352 176,352 Q202,352 202,378 L202,436 Z" fill="url(#glass)"/>
+    <path d="M150,436 L150,378 Q150,352 176,352 Q202,352 202,378 L202,436 Z" fill="none" stroke="#16232b" stroke-width="5"/>
+    <line x1="176" y1="352" x2="176" y2="436" stroke="#16232b" stroke-width="4"/>
+    <line x1="150" y1="394" x2="202" y2="394" stroke="#16232b" stroke-width="4"/>
+    <path d="M438,436 L438,378 Q438,352 464,352 Q490,352 490,378 L490,436 Z" fill="url(#glass)"/>
+    <path d="M438,436 L438,378 Q438,352 464,352 Q490,352 490,378 L490,436 Z" fill="none" stroke="#16232b" stroke-width="5"/>
+    <line x1="464" y1="352" x2="464" y2="436" stroke="#16232b" stroke-width="4"/>
+    <line x1="438" y1="394" x2="490" y2="394" stroke="#16232b" stroke-width="4"/>
+  </g>
+  <ellipse cx="176" cy="410" rx="34" ry="30" fill="#ffd98f" opacity=".14"/>
+  <ellipse cx="464" cy="410" rx="34" ry="30" fill="#ffd98f" opacity=".14"/>
+
+  <!-- door steps -->
+  <rect x="276" y="466" width="88" height="9" fill="#77868c"/>
+  <rect x="264" y="475" width="112" height="8" fill="#5c6b71"/>
+</svg>

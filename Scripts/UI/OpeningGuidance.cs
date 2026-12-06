@@ -23,7 +23,7 @@ public static class OpeningGuidance
                     _=>"Echo in the Filters · 2/3 Recover the sample\nRead the relay recording, then reset it and seal the sample."
                 },run.LocationId=="grove"?"filter_relay":toGrove);
                 if(run.Echo.Stage==4)return ("Echo in the Filters · 3/3 Return to Diane\nTake the sealed sample to guild reception for your reward.",run.LocationId=="guild"?"guild_contact":forward);
-                return ("Echo in the Filters complete · Free exploration\nThis chapter ends here. The Gate Seven investigation continues in a future update.","");
+                return Systems.RunnerMission.Guidance(run);
             }
             return ("Ready to explore · First field test\nHead outside to Woodland path. Investigate the rift disturbance.",run.LocationId=="safehouse"?"outside_door":"route_back");
         }

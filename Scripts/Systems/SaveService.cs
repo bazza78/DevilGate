@@ -137,6 +137,8 @@ public static class SaveService
         if(guardError!=null)return guardError;
         var echoError=EchoMission.Validate(data.Echo,data.FilterBattle,data.WoodlandBattle.Stage,data.InductionStage);
         if(echoError!=null)return echoError;
+        var runnerError = RunnerMission.Validate(data.Runner, data.Echo.Stage);
+        if (runnerError != null) return runnerError;
         if(data.FilterBattle.Stage is 1 or 3 && data.LocationId!="grove")return "Active relay battle must be saved in Willow grove.";
         var magicError = StarterTraining.Validate(data.ArchetypeId,data.MagicAwakened,data.LearnedSpellIds);
         if(magicError != null) return magicError;

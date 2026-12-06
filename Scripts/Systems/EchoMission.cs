@@ -54,7 +54,7 @@ public static class EchoMission
         2=>"ECHO IN THE FILTERS · 2/3 Disable the corrupted guardian\nThe relay is being held offline by magical interference. Optional class preparation can weaken its guardian; a manual reset is always available. A failed preparation roll never blocks the mission.",
         3=>"ECHO IN THE FILTERS · 2/3 Recover the sample\nThe guardian is disabled. Read the maintenance recording, then reset the relay and seal a sample of the luminous ash.",
         4=>"ECHO IN THE FILTERS · 3/3 Return to Diane\nThe relay is running. You carry the sealed filter sample as a key item (no backpack slot required). Return to guild reception for 20 gold and the remaining 20 XP.",
-        _=>"ECHO IN THE FILTERS · Complete\nSample handed over. Total reward: 20 gold · 35 XP.\nASHFALL ARCHIVE · Unlocked\nThe relay's resonance matches the Arcanist's last survey and the Vanguard's evacuation route. Both records end at Transit Gate Seven. Someone altered their final timestamps. Diane asks you to keep the recording private.\nThis chapter is complete. The Gate Seven investigation will continue in a future update."
+        _=>"ECHO IN THE FILTERS · Complete\nSample handed over. Total reward: 20 gold · 35 XP.\nASHFALL ARCHIVE · Unlocked\nThe relay's resonance matches the Arcanist's last survey and the Vanguard's evacuation route. Both records end at Transit Gate Seven. Someone altered their final timestamps. Diane asks you to keep the recording private.\nThe archive identifies a missing courier. Speak to Diane about The Missing Runner."
     };
     public static string? Validate(EchoQuestState? e,WoodlandBattleState? guard,int wispStage,int induction)
     {

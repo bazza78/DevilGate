@@ -26,9 +26,14 @@ public partial class RouteMiniMap : Control
         if(area=="safehouse")
             return new[]{new Landmark("identity_mirror","Mirror",SafehouseLayout.Iso(16,3.5f)),new Landmark("training_rack","Equipment",SafehouseLayout.Iso(9,3)),new Landmark("training_crystal","Training crystal",SafehouseLayout.PotionFocus),new Landmark("starter_chest","Chest",SafehouseLayout.ChestFocus),new Landmark("mission_pc","Terminal",SafehouseLayout.TableFocus),new Landmark("outside_door","Woodland exit",SafehouseLayout.DoorApproach)};
         int index=WorldRoute.Index(area);
-        if(index>0)route.Add(new("route_back","To "+WorldRoute.Name(WorldRoute.Areas[index-1]),CourtyardRenderer.Spawn));
-        if(index>=0 && index<WorldRoute.Areas.Length-1)route.Add(new("route_forward","To "+WorldRoute.Name(WorldRoute.Areas[index+1]),CourtyardRenderer.ContactApproach));
-        if(area=="guild") {route.Add(new("guild_contact","Diane",CourtyardRenderer.Contact));route.Add(new("guild_noticeboard","Contracts",GuildHallLayout.Contracts.Anchor));}
+        if(index>0)route.Add(new("route_back","To "+WorldRoute.Name(WorldRoute.Areas[index-1]),area=="guild"?GuildHallLayout.Entrance:CourtyardRenderer.Spawn));
+        if(index>=0 && index<WorldRoute.Areas.Length-1)route.Add(new("route_forward","To "+WorldRoute.Name(WorldRoute.Areas[index+1]),area=="town"?CourtyardRenderer.GuildDoorApproach:CourtyardRenderer.ContactApproach));
+        if(area=="guild") {route.Add(new("guild_contact","Diane",CourtyardRenderer.Contact));route.Add(new("guild_noticeboard","Contracts",GuildHallLayout.Contracts.Anchor));route.Add(new("guild_quest_boards","Quest boards",GuildHallLayout.Boards[0].Anchor));}
+        if (area == "town")
+        {
+            route.Add(new(MarketLandmark.StallId, "Filter stall", MarketLandmark.StallApproach));
+            route.Add(new(MarketLandmark.HatchId, "Service hatch", MarketLandmark.HatchApproach));
+        }
         if(area=="grove")route.Add(new("filter_relay",run.Echo.Stage>=4?"Restored relay":"Filter relay",FilterRelay.Anchor));
         if(area=="woodland" && WoodlandBattle.Unlocked(run) && run.WoodlandBattle.Stage<2)route.Add(new("wisp","Rift disturbance",RiftWisp.EncounterPoint));
         return route.ToArray();
@@ -53,7 +58,7 @@ public partial class RouteMiniMap : Control
         }
         else if(area=="guild")
         {
-            Floor(CourtyardRenderer.WalkPolygon);
+            Floor(GuildHallLayout.WalkPolygon);
             foreach(var prop in GuildHallLayout.Furnishings)canvas.DrawColoredPolygon(prop.Footprint.Select(P).ToArray(),new Color("182e3a"));
         }
         else

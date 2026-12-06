@@ -41,10 +41,10 @@ public partial class MissionJourney : Node
             foreach(var destination in new[]{"grove","town","guild"})
             {
                 var travelStarted = DateTime.UtcNow;
-                UI().HandleWorldClick(CourtyardRenderer.ContactApproach+new Vector2(0,-20));
+                UI().HandleWorldClick(destination=="guild"?CourtyardRenderer.GuildDoorFocus:CourtyardRenderer.ContactApproach+new Vector2(0,-20));
                 for(int i=0;i<600 && !UI().HasOpenPanel;i++)await Frames(1);
                 _travelSeconds += (DateTime.UtcNow - travelStarted).TotalSeconds;
-                Press(UI().TopPanel!,"Travel");await Frames(40);
+                Press(UI().TopPanel!,destination=="guild"?"Enter":"Travel");await Frames(40);
                 Check(session.CurrentRun!.LocationId==destination,"walk and travel to "+destination);
                 Check(session.SaveGame().Success && session.TryLoadGame(out _) && session.CurrentRun!.LocationId==destination,"save/load in "+destination);
                 // Replenish test crystals only; production game still spends carried crystals.
@@ -75,7 +75,7 @@ public partial class MissionJourney : Node
             foreach(var destination in new[]{"town","grove","woodland","safehouse"})
             {
                 var travelStarted = DateTime.UtcNow;
-                UI().HandleWorldClick(CourtyardRenderer.Door+new Vector2(0,-20));
+                UI().HandleWorldClick(session.CurrentRun!.LocationId=="guild"?GuildHallLayout.ExitFocus:CourtyardRenderer.Door+new Vector2(0,-20));
                 for(int i=0;i<600 && !UI().HasOpenPanel;i++)await Frames(1);
                 _travelSeconds += (DateTime.UtcNow - travelStarted).TotalSeconds;
                 Press(UI().TopPanel!,"Travel");await Frames(40);

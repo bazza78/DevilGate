@@ -64,7 +64,7 @@ public partial class GameSession : Node
     {
         if (!IsInsideTree()) return;
         if (what == NotificationWMCloseRequest) RequestQuit(this);
-        if (what == NotificationApplicationFocusOut && HasRun) GetTree().Paused = true;
+        if (what == NotificationApplicationFocusOut && HasRun && !OS.GetCmdlineUserArgs().Contains("--shot")) GetTree().Paused = true;
         if (what == NotificationApplicationFocusIn) GetTree().Paused = false;
     }
 

@@ -244,7 +244,8 @@ public partial class HUDController : CanvasLayer
         _goldLabel.Text = $"Gold: {run.CarriedGold}" + (run.HasGuildAccessDrive ? "\nGuild card · Access drive" : "");
 
         if(run.HasFilterSample)_goldLabel.Text+="\nSealed filter sample";
-        if(run.Echo.Stage>0)_infoLabel.Text+="\n"+EchoMission.JournalLine(run);
+        if (RunnerMission.Available(run)) _infoLabel.Text += "\n" + RunnerMission.Title;
+        else if(run.Echo.Stage>0)_infoLabel.Text+="\n"+EchoMission.JournalLine(run);
         if (run.LearnedSpellIds.Length>0)
         {
             var learned=run.LearnedSpellIds.Select(id=>StarterTraining.Skills(run).FirstOrDefault(s=>s.Id==id)).Where(s=>s!=null).ToArray();

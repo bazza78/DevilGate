@@ -55,6 +55,7 @@ public sealed class RunState
     // Default completed preserves older saves and existing character factories.
     public string LocationId { get; set; } = "safehouse";
     public int InductionStage { get; set; }
+    public RunnerQuestState Runner { get; set; } = new();
     public EchoQuestState Echo {get;set;} = new();
     public WoodlandBattleState FilterBattle {get;set;} = new() {EnemyHp=24};
     public bool HasFilterSample => Echo.Stage==4;
@@ -64,6 +65,7 @@ public sealed class RunState
     public bool HasGuildAccessDrive => InductionStage >= 2;
     public bool HasGuildCard => InductionStage >= 2;
     public bool GuildTerminalVisited { get; set; } = true;
+    public bool HomeComputerUsed { get; set; }
     public int CreationStage { get; set; } = 2;
     public bool WakingIntroductionSeen { get; set; } = true;
     public bool BattleHintDismissed { get; set; }
@@ -72,6 +74,7 @@ public sealed class RunState
 
     public RunState Clone() => new()
     {
+        Runner = Runner.Clone(),
         Echo=Echo.Clone(),
         FilterBattle=FilterBattle.Clone(),
         WoodlandBattle = WoodlandBattle.Clone(),
@@ -80,6 +83,7 @@ public sealed class RunState
         MagicAwakened = MagicAwakened,
         LearnedSpellIds = (string[])LearnedSpellIds.Clone(),
         GuildTerminalVisited = GuildTerminalVisited,
+        HomeComputerUsed = HomeComputerUsed,
         CreationStage = CreationStage,
         WakingIntroductionSeen = WakingIntroductionSeen,
         BattleHintDismissed = BattleHintDismissed,

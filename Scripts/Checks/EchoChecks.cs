@@ -28,6 +28,15 @@ public partial class EchoChecks : Node
             Check(WorldRoute.Areas.SequenceEqual(new[]{"safehouse","woodland","grove","town","guild"}),"shortened route keeps wisp and relay areas");
             var session=GameSession.Instance!;session.StartTemporaryRun();var r=session.CurrentRun!;
             Check(!EchoMission.Accept(r),"cannot accept before first wisp");
+            r.LocationId = "guild";
+            Check(!RunnerMission.Accept(r), "runner investigation is locked before Echo turn-in");
+            var legacyJson = System.Text.Json.Nodes.JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(SaveData.FromRun(r)))!.AsObject();
+            legacyJson.Remove(nameof(SaveData.Runner));
+            var legacyRun = System.Text.Json.JsonSerializer.Deserialize<SaveData>(legacyJson.ToJsonString())!.ToRunState();
+            Check(legacyRun.Runner.Stage == RunnerStage.Available && legacyRun.Runner.Agreement == RunnerAgreement.None,
+                "legacy saves default to fresh runner progress");
+            Check(RunnerMission.Validate(new RunnerQuestState { Stage = RunnerStage.Report }, 5) != null,
+                "invalid runner report without an agreement is rejected");
             var legacy=SaveData.FromRun(r);legacy.LocationId="courtyard";Check(legacy.ToRunState().LocationId=="woodland","legacy park save moves to Woodland path");
             foreach(var archetype in new[]{Ids.ArchetypeMage,Ids.ArchetypeTank})
             {
@@ -73,9 +82,12 @@ public partial class EchoChecks : Node
             InteractionController UI()=>House().GetChildren().OfType<InteractionController>().Single();
             async Task Travel(bool forward,string expected)
             {
-                UI().HandleWorldClick(forward?CourtyardRenderer.ContactApproach+new Vector2(0,-20):CourtyardRenderer.Door+new Vector2(0,-20));
+                UI().HandleWorldClick(forward?(expected=="guild"?CourtyardRenderer.GuildDoorFocus:CourtyardRenderer.ContactApproach+new Vector2(0,-20)):r.LocationId=="guild"?GuildHallLayout.ExitFocus:CourtyardRenderer.Door+new Vector2(0,-20));
                 for(int i=0;i<650&&!UI().HasOpenPanel;i++)await Frames(1);
-                Press(UI().TopPanel!,"Travel");await Frames(40);Check(session.CurrentRun!.LocationId==expected,"walk/travel to "+expected);
+                var travelPanel = UI().TopPanel ?? throw new InvalidOperationException($"No travel panel from {r.LocationId} to {expected}");
+                Press(travelPanel, expected == "guild" ? "Enter" : "Travel");
+                await Frames(40);
+                Check(session.CurrentRun!.LocationId == expected, "walk/travel to " + expected);
             }
             UI().ShowTerminalPanel();Press(UI().TopPanel!,"Contracts · Echo in the Filters");Press(UI().TopPanel!,"Accept Echo in the Filters");
             Check(r.Echo.Stage==1,"PC accepts shared contract without visiting Diane");
@@ -96,8 +108,65 @@ public partial class EchoChecks : Node
             UI().ShowGuildContact();Press(UI().TopPanel!,"Echo in the Filters");
             Check(!UI().TopPanel!.FindChildren("*","Button",true,false).OfType<Button>().Any(b=>b.Text.StartsWith("Accept Echo")),"Diane shares PC acceptance and cannot offer twice");
             Press(UI().TopPanel!,"Hand sample to Diane");Check(r.Echo.Stage==5&&r.Character.Xp==80&&r.CarriedGold==20,"entire playable contract pays correctly");
-            Check(OpeningGuidance.Next(r).Text.Contains("Free exploration"),"completed chapter names current endpoint");
-            r.Backpack[0]=new ItemStack(Ids.ItemSaveCrystal,3);Check(session.SaveGame().Success&&session.TryLoadGame(out _)&&session.CurrentRun!.Echo.Stage==5,"completed contract survives disk reload");
+            Check(OpeningGuidance.Next(r).Target == "guild_contact", "Echo turn-in points to the runner investigation");
+            Press(UI().TopPanel!, RunnerMission.Title);
+            Press(UI().TopPanel!, "Ask Ivo about Mara");
+            Check(r.Runner.Stage == RunnerStage.FindTrader && OpeningGuidance.Next(r).Target == "route_back",
+                "Diane opens the investigation and sends the player to town");
+            while (UI().HasOpenPanel) UI().HandleEscape();
+            await Travel(false, "town");
+
+            async Task OpenMarketLandmark(Vector2 focus)
+            {
+                UI().HandleWorldClick(focus);
+                for (int i = 0; i < 650 && !UI().HasOpenPanel; i++) await Frames(1);
+                if (!UI().HasOpenPanel) throw new InvalidOperationException($"Could not reach market landmark {focus}");
+            }
+            Check(!RunnerMission.MakeAgreement(r, RunnerAgreement.UnnamedWitness), "cannot skip the trader lead");
+            var stall = House().GetChildren().OfType<MarketLandmark>().Single(landmark => landmark.IsStall);
+            var player = House().GetChildren().OfType<PlayerController>().Single();
+            Check(House().YSortEnabled && stall.ZIndex == player.ZIndex,
+                "the stall and player sort together by ground position");
+            var stallCenter = MarketLandmark.Stall + new Vector2(0, -12);
+            var closestWalkable = NavigationServer2D.MapGetClosestPoint(House().GetWorld2D().NavigationMap, stallCenter);
+            Check(!Geometry2D.IsPointInPolygon(closestWalkable, stall.Footprint),
+                "ground clicks cannot route the player into the stall base");
+            var approach = player.GlobalTransform;
+            approach.Origin = MarketLandmark.StallApproach;
+            Check(player.TestMove(approach, stallCenter - approach.Origin),
+                "the player body collides with the stall base");
+            await OpenMarketLandmark(MarketLandmark.StallFocus);
+            Press(UI().TopPanel!, "Follow Ivo’s lead");
+            UI().HandleEscape();
+            if (DisplayServer.GetName() != "headless")
+            {
+                await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                using var image = GetViewport().GetTexture().GetImage();
+                image.SavePng("/tmp/devilgate-runner-town.png");
+            }
+            Check(OpeningGuidance.Next(r).Target == MarketLandmark.HatchId, "trader lead marks the service hatch");
+            await OpenMarketLandmark(MarketLandmark.HatchFocus);
+            var alternate = r.Clone();
+            Check(RunnerMission.MakeAgreement(alternate, RunnerAgreement.SealedTestimony), "Mara accepts the sealed statement");
+            alternate.LocationId = "guild";
+            Check(RunnerMission.Complete(alternate) && JournalPanel.Summary(alternate).Contains("signed statement"),
+                "sealed testimony is recorded when reported");
+            Press(UI().TopPanel!, "Keep Mara’s name out of the report");
+            Check(r.Runner.Agreement == RunnerAgreement.UnnamedWitness && !RunnerMission.Complete(r), "drive must be reported at the guild");
+            UI().HandleEscape();
+            await Travel(true, "guild");
+            UI().ShowGuildContact();
+            Press(UI().TopPanel!, RunnerMission.Title);
+            Press(UI().TopPanel!, "Give Diane the Ashfall drive");
+            Check(r.Runner.Stage == RunnerStage.Complete && r.CarriedGold == 45 && r.Character.Xp == 135 && r.Character.Level == 3,
+                "runner completion pays 25 gold and 55 XP and reaches level 3");
+            Check(!RunnerMission.Complete(r) && r.CarriedGold == 45 && r.Character.Xp == 135,
+                "runner reward cannot repeat");
+            Check(JournalPanel.Summary(r).Contains("unnamed witness") && OpeningGuidance.Next(r).Target == "",
+                "journal records the chosen terms and final clue");
+            r.Backpack[0]=new ItemStack(Ids.ItemSaveCrystal,3);Check(session.SaveGame().Success&&session.TryLoadGame(out _)&&session.CurrentRun!.Echo.Stage == 5 &&
+                session.CurrentRun.Runner.Stage == RunnerStage.Complete && session.CurrentRun.Runner.Agreement == RunnerAgreement.UnnamedWitness,
+                "both completed contracts and Mara’s agreement survive disk reload");
             if(DisplayServer.GetName()!="headless"){await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);using var image=GetViewport().GetTexture().GetImage();image.SavePng("/tmp/devilgate-echo-turn-in.png");}
         }
         catch(Exception e){GD.PrintErr(e);failed++;}

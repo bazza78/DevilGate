@@ -315,15 +315,15 @@ public partial class InteractionController : CanvasLayer
     public void ShowTerminalPanel()
     {
         ResponseAt(SafehouseLayout.PcFocus);
-        if (GameSession.Instance!.CurrentRun!.CreationStage < 2)
-        {
-            OpenPanel(CreatePanel("Guild connection", "Identity synchronisation incomplete. Look into the mirror, then choose your training at the equipment rack."));
-            return;
-        }
         var run = GameSession.Instance!.CurrentRun!;
+        if (!run.HomeComputerUsed) { run.HomeComputerUsed = true; GameSession.Instance.EmitChanged(); }
         if (!run.HasGuildAccessDrive)
         {
-            OpenPanel(CreatePanel("Terminal locked", "GUILD ACCESS DRIVE REQUIRED\n\nThe computer refuses your login. A message remains on screen: 'Your access drive is with Diane. Follow the woodland route into town and visit the guild reception.'\n\nFind Diane, then return here with the drive."));
+            var name = string.IsNullOrWhiteSpace(run.Character.Name) ? "traveller" : run.Character.Name;
+            var body = "The computer refuses to log in — no keycard is recognised and no credentials match. The screen is yours, but the guild network is not.\n\nA message waits on the screensaver:\n\n“Welcome, I am sure you have questions, these will come in time - for now you might want to register at the adventurers guild reception, they will provide you with an access drive, you have messages already " + name + ".”";
+            if (run.CreationStage < 2)
+                body += "\n\nFirst finish things at home: look into the mirror beside the bed, then choose your training at the equipment rack.";
+            OpenPanel(CreatePanel("GUILD ACCESS DRIVE REQUIRED", body));
             return;
         }
         if (!run.GuildTerminalVisited) { run.GuildTerminalVisited=true; GameSession.Instance.EmitChanged(); }
@@ -368,6 +368,8 @@ public partial class InteractionController : CanvasLayer
     {
         var notices=CreatePanel("Guild notices", "WELCOME TO THE ADVENTURERS’ GUILD\n\nNew members: register with Diane at reception. Keep your guild card with you. Your access drive connects your home terminal to guild services.\n\nCurrent assignments are available through this board, Diane and your home PC. Complete your first field test to unlock Echo in the Filters.");
         if(Systems.EchoMission.Available(GameSession.Instance!.CurrentRun!))notices.AddButton("Echo in the Filters",ShowEchoContract);
+        if (Systems.RunnerMission.Available(GameSession.Instance!.CurrentRun!))
+            notices.AddButton(Systems.RunnerMission.Title, ShowRunnerContract);
         OpenPanel(notices);
     }
 
@@ -437,13 +439,14 @@ public partial class InteractionController : CanvasLayer
             });
         }
         if(Systems.EchoMission.Available(run))panel.AddButton("Echo in the Filters",ShowEchoContract);
+        if (Systems.RunnerMission.Available(run)) panel.AddButton(Systems.RunnerMission.Title, ShowRunnerContract);
         OpenPanel(panel);
     }
 
-    public void ShowTravelPanel(string destination,string title)
+    public void ShowTravelPanel(string destination,string title,string action="Travel")
     {
         var panel=CreatePanel(title,"Continue to "+WorldRoute.Name(destination)+"?");
-        var button=panel.AddButton("Travel",()=>ExitRequested?.Invoke(this,new ExitRequestedEventArgs(destination)));
+        var button=panel.AddButton(action,()=>ExitRequested?.Invoke(this,new ExitRequestedEventArgs(destination)));
         OpenPanel(panel);
     }
 
@@ -451,11 +454,14 @@ public partial class InteractionController : CanvasLayer
     {
         var run=GameSession.Instance!.CurrentRun!;
         bool outside=run.LocationId == "woodland";
+        var monologue = run.HomeComputerUsed
+            ? "Looks like I will find answers at the adventurers guild. I suppose I should piece together why I am here. I feel I have been here before - it is like I have a map in my head."
+            : "I feel like I have been here before - it is like I have a map in my head. I don't know why I am here, but I should get out and see what this place is.";
         var panel=CreatePanel(outside ? "Apartment entrance" : "Exit door", outside
             ? "The apartment's access panel glows in recognition. Your room is just inside."
-            : "The apartment opens onto Woodland path. Continue through Willow grove to Town square and the Adventurers’ Guild. Use the map to follow the shorter route.");
+            : monologue);
         if (!outside && run.CreationStage < 2)
-            panel.SetBody("Before leaving, look into the mirror and choose your training at the equipment rack.");
+            panel.SetBody(monologue+"\n\nBefore leaving, look into the mirror and choose your training at the equipment rack.");
         else panel.AddButton(outside ? "Return inside" : "Go Outside",()=>
         {
             if (!outside && Systems.InductionMission.Accept(run)) GameSession.Instance.EmitChanged();

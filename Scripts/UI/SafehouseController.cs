@@ -81,7 +81,7 @@ public partial class SafehouseController : Node2D
         if (earlyArgs.Contains("--occlusion")) { run.PositionX=340;run.PositionY=270; }
         var areaArg=Array.IndexOf(earlyArgs,"--area");
         if(areaArg>=0 && areaArg+1<earlyArgs.Length && WorldRoute.Valid(earlyArgs[areaArg+1]))
-        {run.LocationId=earlyArgs[areaArg+1];if(!earlyArgs.Contains("--portraitshot"))run.InductionStage=1;run.PositionX=CourtyardRenderer.Spawn.X;run.PositionY=CourtyardRenderer.Spawn.Y;}
+        {run.LocationId=earlyArgs[areaArg+1];if(!earlyArgs.Contains("--portraitshot"))run.InductionStage=1;var spawn=earlyArgs[areaArg+1]=="guild"?GuildHallLayout.ExitApproach:CourtyardRenderer.Spawn;run.PositionX=spawn.X;run.PositionY=spawn.Y;}
         if (earlyArgs.Contains("--courtyard"))
         {
             run.LocationId="woodland"; run.InductionStage=1;
@@ -164,7 +164,7 @@ public partial class SafehouseController : Node2D
         _player!.TrackPosition=false;
         bool forward=WorldRoute.Index(destination)>WorldRoute.Index(run.LocationId);
         run.LocationId=destination;
-        var spawn=destination=="safehouse" ? SafehouseLayout.DoorApproach : forward ? CourtyardRenderer.Spawn : CourtyardRenderer.ContactApproach;
+        var spawn=destination=="safehouse" ? SafehouseLayout.DoorApproach : destination=="guild" ? GuildHallLayout.ExitApproach : !forward && destination=="town" ? CourtyardRenderer.GuildDoorApproach : forward ? CourtyardRenderer.Spawn : CourtyardRenderer.ContactApproach;
         run.PositionX=spawn.X; run.PositionY=spawn.Y;
         session.EmitChanged();
         GetParent<MainController>().ShowSafehouse();
@@ -175,12 +175,26 @@ public partial class SafehouseController : Node2D
         var area=GameSession.Instance!.CurrentRun!.LocationId;
         if(area=="guild")AddChild(new GuildHallRenderer());
         else AddChild(new CourtyardRenderer {Area=area});
-        if(area=="town") AddChild(new Label {Text="ADVENTURERS’ GUILD",Position=SafehouseLayout.Iso(10,-1.4f)+new Vector2(-73,-153),Modulate=new Color("e5d2a9")});
+        if(area=="town") AddChild(new Label {Text="ADVENTURERS’ GUILD",Position=CourtyardRenderer.GuildBuildingAnchor+new Vector2(-95,-198),Modulate=new Color("e5d2a9")});
         var polygon=new NavigationPolygon { AgentRadius=11 };
         var geometry=new NavigationMeshSourceGeometryData2D();
-        if(area=="guild") geometry.AddTraversableOutline(CourtyardRenderer.WalkPolygon);
+        if(area=="guild") geometry.AddTraversableOutline(GuildHallLayout.WalkPolygon);
         else foreach(var path in CourtyardRenderer.Paths) geometry.AddTraversableOutline(path);
         var lampBodies=new StaticBody2D();AddChild(lampBodies);
+        if (area == "town")
+        {
+            foreach (var landmark in new[]
+            {
+                new MarketLandmark { IsStall = true, Position = MarketLandmark.Stall },
+                new MarketLandmark { Position = MarketLandmark.Hatch }
+            })
+            {
+                var footprint = landmark.Footprint;
+                geometry.AddObstructionOutline(footprint);
+                lampBodies.AddChild(new CollisionPolygon2D { Polygon = footprint });
+                AddChild(landmark);
+            }
+        }
         foreach(var lamp in area=="guild" ? Array.Empty<Vector2>() : CourtyardRenderer.Lamps)
         {
             var footprint=CourtyardRenderer.LampFootprint(lamp);
@@ -202,8 +216,10 @@ public partial class SafehouseController : Node2D
             lampBodies.AddChild(new CollisionPolygon2D{Polygon=FilterRelay.Footprint});
             AddChild(new FilterRelay{Position=FilterRelay.Anchor});
         }
-        NavigationServer2D.BakeFromSourceGeometryData(polygon,geometry,Callable.From(()=>{}));
-        AddChild(new NavigationRegion2D { NavigationPolygon=polygon });
+        // Assign the baked polygon only once ready: agents that query while the
+        // polygon is still empty can latch a finished state and never repath.
+        var region=new NavigationRegion2D();AddChild(region);
+        NavigationServer2D.BakeFromSourceGeometryData(polygon,geometry,Callable.From(()=>{region.NavigationPolygon=polygon;NavigationServer2D.MapForceUpdate(GetWorld2D().NavigationMap);MarkNavmeshReady();}));
         if(area=="woodland")AddChild(new RiftWisp {Position=RiftWisp.EncounterPoint});
         if(area!="guild")return;
         var npc=new PlayerToken { Position=CourtyardRenderer.Contact+new Vector2(0,-28) };
@@ -280,10 +296,16 @@ public partial class SafehouseController : Node2D
         }
         foreach (var prop in FurnitureLayout.All) src.AddObstructionOutline(prop.Footprint);
         src.AddObstructionOutline(SafehouseLayout.TileDiamond(16,2));
-        NavigationServer2D.BakeFromSourceGeometryData(navPoly, src, Callable.From(() => { }));
-
-        var region = new NavigationRegion2D { NavigationPolygon = navPoly };
+        var region = new NavigationRegion2D();
         AddChild(region);
+        NavigationServer2D.BakeFromSourceGeometryData(navPoly, src, Callable.From(() => { region.NavigationPolygon = navPoly; NavigationServer2D.MapForceUpdate(GetWorld2D().NavigationMap); MarkNavmeshReady(); }));
+    }
+
+    private bool _navmeshReady;
+    private void MarkNavmeshReady()
+    {
+        _navmeshReady = true;
+        if (_player != null) _player.NavigationReady = true;
     }
 
     // ------------------------------------------------------------------
@@ -295,12 +317,13 @@ public partial class SafehouseController : Node2D
         var pos = new Vector2(run.PositionX, run.PositionY);
         if (!(run.LocationId != "safehouse" ? CourtyardRenderer.Bounds : SafehouseLayout.PlayableBounds).HasPoint(pos))
         {
-            pos = run.LocationId != "safehouse" ? CourtyardRenderer.Spawn : SafehouseLayout.SpawnPoint;
+            pos = run.LocationId=="guild" ? GuildHallLayout.ExitApproach : run.LocationId != "safehouse" ? CourtyardRenderer.Spawn : SafehouseLayout.SpawnPoint;
         }
 
         var packed = GD.Load<PackedScene>("res://Scenes/Player.tscn");
         _player = packed.Instantiate<PlayerController>();
         _player.Position = pos;
+        _player.NavigationReady = _navmeshReady;
         AddChild(_player);
         _player.AddToGroup("route_player");
 
@@ -350,23 +373,34 @@ public partial class SafehouseController : Node2D
         {
             var index=WorldRoute.Index(area);
             var previous=WorldRoute.Areas[index-1];
-            var exitLabel=new Label {Name="ReturnDestinationLabel",Text="← "+WorldRoute.Name(previous),Position=CourtyardRenderer.Door+new Vector2(-55,-88),ZIndex=20,MouseFilter=Control.MouseFilterEnum.Ignore};
+            bool guild=area=="guild";
+            var exitTag=guild?GuildHallLayout.Entrance:CourtyardRenderer.Door;
+            var exitLabel=new Label {Name="ReturnDestinationLabel",Text="← "+WorldRoute.Name(previous),Position=exitTag+new Vector2(-55,-88),ZIndex=20,MouseFilter=Control.MouseFilterEnum.Ignore};
             exitLabel.AddThemeColorOverride("font_outline_color",new Color("101c25"));
             exitLabel.AddThemeConstantOverride("outline_size",5);
             AddChild(exitLabel);
-            interaction.Register(new Interactable {Id="route_back",Label="To "+WorldRoute.Name(previous),Focus=CourtyardRenderer.Door+new Vector2(0,-20),Approach=CourtyardRenderer.Spawn,OnInteract=()=>interaction.ShowTravelPanel(previous,"Return to "+WorldRoute.Name(previous))});
-            if(area=="guild")
+            interaction.Register(new Interactable {Id="route_back",Label="To "+WorldRoute.Name(previous),Focus=guild?GuildHallLayout.ExitFocus:CourtyardRenderer.Door+new Vector2(0,-20),Approach=guild?GuildHallLayout.ExitApproach:CourtyardRenderer.Spawn,OnInteract=()=>interaction.ShowTravelPanel(previous,"Return to "+WorldRoute.Name(previous))});
+            if(guild)
             {
                 var board=GuildHallLayout.Contracts;
                 interaction.Register(new Interactable {Id="guild_noticeboard",Label="Guild contract board",Focus=board.Anchor+new Vector2(0,-65),Approach=board.Anchor+new Vector2(0,35),OnInteract=interaction.ShowGuildNoticeboard});
+                foreach(var questBoard in GuildHallLayout.Boards)
+                    interaction.Register(new Interactable {Id=questBoard.Id,Label="Guild quest board",Focus=questBoard.Anchor+new Vector2(0,-58),Approach=questBoard.Approach,OnInteract=interaction.ShowGuildNoticeboard});
                 interaction.Register(new Interactable {Id="guild_contact",Label="Diane · Guild receptionist",Focus=CourtyardRenderer.Contact+new Vector2(0,-56),Approach=CourtyardRenderer.Contact+new Vector2(0,55),OnInteract=interaction.ShowGuildContact});
             }
             else
             {
                 if(area=="grove")interaction.Register(new Interactable{Id="filter_relay",Label="Air-filter relay",Focus=FilterRelay.Focus,Approach=FilterRelay.Approach,OnInteract=interaction.ShowFilterRelay});
+                if (area == "town")
+                {
+                    interaction.Register(new Interactable { Id = MarketLandmark.StallId, Label = "Filter trader", Focus = MarketLandmark.StallFocus, Approach = MarketLandmark.StallApproach, OnInteract = interaction.ShowMarketTrader });
+                    interaction.Register(new Interactable { Id = MarketLandmark.HatchId, Label = "Service hatch", Focus = MarketLandmark.HatchFocus, Approach = MarketLandmark.HatchApproach, OnInteract = interaction.ShowMarketHatch });
+                }
                 var next=WorldRoute.Areas[index+1];
-                interaction.Register(new Interactable {Id="route_forward",Label="To "+WorldRoute.Name(next),Focus=CourtyardRenderer.ContactApproach+new Vector2(0,-20),Approach=CourtyardRenderer.ContactApproach,OnInteract=()=>interaction.ShowTravelPanel(next,next=="guild"?"Enter the Adventurers’ Guild":"Continue to "+WorldRoute.Name(next))});
-                AddChild(new Label {Text="To "+WorldRoute.Name(next)+" →",Position=CourtyardRenderer.ContactApproach+new Vector2(-40,-65)});
+                bool toGuild=next=="guild";
+                var forwardFocus=toGuild?CourtyardRenderer.GuildDoorFocus:CourtyardRenderer.ContactApproach+new Vector2(0,-20);
+                interaction.Register(new Interactable {Id="route_forward",Label="To "+WorldRoute.Name(next),Focus=forwardFocus,Approach=toGuild?CourtyardRenderer.GuildDoorApproach:CourtyardRenderer.ContactApproach,OnInteract=()=>interaction.ShowTravelPanel(next,toGuild?"Enter the Adventurers’ Guild":"Continue to "+WorldRoute.Name(next),toGuild?"Enter":"Travel")});
+                AddChild(new Label {Text="To "+WorldRoute.Name(next)+" →",Position=forwardFocus+new Vector2(-40,-45)});
             }
             return;
         }
@@ -468,9 +502,10 @@ public partial class SafehouseController : Node2D
         var relayRun=GameSession.Instance?.CurrentRun;
         if(relayRun?.LocationId=="grove" && relayRun.FilterBattle.Stage is 1 or 3 && _interaction!=null && !_interaction.HasOpenPanel)
         {_mouseHeld=false;_interaction.ShowWoodlandBattle();}
-        if (_physicsFrames == 30 && _player != null)
+        if (_physicsFrames == 30 && _player != null && _navmeshReady && !_player.HasMoveOrder)
         {
             // Older saves may have feet inside a newly corrected furniture footprint.
+            // Skipped while a move is pending: snapping would cancel the order.
             var nearest=NavigationServer2D.MapGetClosestPoint(GetWorld2D().NavigationMap,_player.Position);
             if (_player.Position.DistanceTo(nearest)>2)
             {
@@ -490,6 +525,7 @@ public partial class SafehouseController : Node2D
                     _interaction?.ShowMagicTraining();
                 }
                 else if (OS.GetCmdlineUserArgs().Contains("--terminal")) _interaction?.ShowTerminalPanel();
+                else if (OS.GetCmdlineUserArgs().Contains("--door")) _interaction?.ShowDoorPanel();
                 else if (OS.GetCmdlineUserArgs().Contains("--contact")) _interaction?.ShowGuildContact();
                 else if (OS.GetCmdlineUserArgs().Contains("--mirror")) _interaction?.ShowMirror();
                 else if (OS.GetCmdlineUserArgs().Contains("--rack")) _interaction?.ShowTrainingRack();

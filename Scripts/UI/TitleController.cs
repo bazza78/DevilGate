@@ -48,9 +48,10 @@ public partial class TitleController : Control
         center.AnchorRight=.52f; center.OffsetLeft=64; center.OffsetRight=0; center.OffsetTop=28; center.OffsetBottom=-55;
         var column=GetNode<VBoxContainer>("CenterContainer/VBox"); column.CustomMinimumSize=new Vector2(490,0); column.AddThemeConstantOverride("separation",12);
         var title=column.GetNode<Label>("TitleLabel"); title.HorizontalAlignment=HorizontalAlignment.Left; title.AddThemeFontSizeOverride("font_size",68); title.AddThemeColorOverride("font_color",new Color("ecf4ee"));
-        var subtitle=column.GetNode<Label>("Subtitle"); subtitle.Text="MAGIC IN THE STATIC. A LIFE THAT ISN’T YOURS."; subtitle.HorizontalAlignment=HorizontalAlignment.Left; subtitle.AddThemeFontSizeOverride("font_size",12); subtitle.AddThemeColorOverride("font_color",new Color("85dccf"));
+        var subtitle=column.GetNode<Label>("Subtitle"); subtitle.Text="A parallel world. A new beginning."; subtitle.HorizontalAlignment=HorizontalAlignment.Left; subtitle.AddThemeFontSizeOverride("font_size",17); subtitle.AddThemeColorOverride("font_color",new Color("85dccf"));
         column.GetNode<Control>("Spacer").CustomMinimumSize=new Vector2(0,8);
-        var intro=new Label {Text="Another world. An unfamiliar face.\nFind your place beyond the gate.",AutowrapMode=TextServer.AutowrapMode.WordSmart}; intro.AddThemeFontSizeOverride("font_size",20); intro.AddThemeColorOverride("font_color",new Color("c6d6df")); column.AddChild(intro); column.MoveChild(intro,3);
+        var intro=new Label {Text="Find your place in the city of dreams.",AutowrapMode=TextServer.AutowrapMode.WordSmart}; intro.AddThemeFontSizeOverride("font_size",20); intro.AddThemeColorOverride("font_color",new Color("c6d6df")); column.AddChild(intro); column.MoveChild(intro,3);
+        var divider=new ColorRect {Color=new Color("3d5a63"),CustomMinimumSize=new Vector2(0,1),MouseFilter=Control.MouseFilterEnum.Ignore}; column.AddChild(divider); column.MoveChild(divider,4);
         foreach(var name in new[]{"NewCharacterButton","LoadButton","QuitButton"})
         {
             var button=column.GetNode<Button>(name); bool primary=name=="NewCharacterButton";
@@ -63,8 +64,6 @@ public partial class TitleController : Control
             button.AddThemeFontSizeOverride("font_size",16);
         }
         GetNode<Label>("%StatusLabel").CustomMinimumSize=new Vector2(0,0);
-        var footer=new Label {Text="Mage · Tank · Archer · Healer · Knight   /   Choose your identity in the mirror",Position=new Vector2(64,0),MouseFilter=MouseFilterEnum.Ignore};
-        footer.AnchorTop=1;footer.AnchorBottom=1;footer.OffsetTop=-29;footer.AddThemeFontSizeOverride("font_size",12);footer.AddThemeColorOverride("font_color",new Color("a9c6cb"));AddChild(footer);
         var chapter=new VBoxContainer {MouseFilter=MouseFilterEnum.Ignore}; chapter.AnchorLeft=.61f;chapter.AnchorRight=.94f;chapter.AnchorTop=.78f;chapter.AnchorBottom=.94f;AddChild(chapter);
         var kicker=new Label {Text="THE OPENING CHAPTER"};kicker.AddThemeFontSizeOverride("font_size",12);kicker.AddThemeColorOverride("font_color",new Color("a7e5d7"));chapter.AddChild(kicker);
         var nameLabel=new Label {Text="Echo in the Filters"};nameLabel.AddThemeFontSizeOverride("font_size",28);nameLabel.AddThemeColorOverride("font_shadow_color",new Color("0b1b2b"));nameLabel.AddThemeConstantOverride("shadow_offset_x",2);nameLabel.AddThemeConstantOverride("shadow_offset_y",2);chapter.AddChild(nameLabel);

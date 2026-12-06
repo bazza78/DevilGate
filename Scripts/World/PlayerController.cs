@@ -21,6 +21,16 @@ public partial class PlayerController : CharacterBody2D
     private Vector2 _lastPosition;
     private float _stuckTimer, _stepTime;
     private bool _ordered;
+    private Vector2 _moveTarget;
+    private int _repathAttempts;
+    private float _repathCooldown;
+    /// <summary>False until the area's navmesh bake finishes; moves queue until then.</summary>
+    public bool NavigationReady { get; set; } = true;
+    /// <summary>True while a move or interaction approach is pending/queued.</summary>
+    public bool HasMoveOrder => _ordered || _hasQueuedMove;
+    private bool _hasQueuedMove;
+    private Vector2 _queuedTarget;
+    private Action? _queuedAction;
     public event Action? MovementFailed;
 
     public override void _Ready()
@@ -45,15 +55,19 @@ public partial class PlayerController : CharacterBody2D
     /// <summary>Plain move command; replaces any pending interaction.</summary>
     public void MoveTo(Vector2 target)
     {
+        if (!NavigationReady) { _queuedTarget = target; _queuedAction = null; _hasQueuedMove = true; return; }
         _pendingAction = null;
-        _ordered = true; _stuckTimer = 0;
+        _ordered = true; _stuckTimer = 0; _repathAttempts = 0; _repathCooldown = 0;
+        _moveTarget = target;
         _agent.TargetPosition = target;
     }
 
     /// <summary>Walk to an approach point, then run the action once on arrival.</summary>
     public void MoveToAndAct(Vector2 approachPoint, Action onArrive)
     {
-        _ordered = true; _stuckTimer = 0;
+        if (!NavigationReady) { _queuedTarget = approachPoint; _queuedAction = onArrive; _hasQueuedMove = true; return; }
+        _ordered = true; _stuckTimer = 0; _repathAttempts = 0; _repathCooldown = 0;
+        _moveTarget = approachPoint;
         _pendingAction = onArrive;
         _agent.TargetPosition = approachPoint;
     }
@@ -62,6 +76,7 @@ public partial class PlayerController : CharacterBody2D
     public void CancelPending()
     {
         _pendingAction = null;
+        _hasQueuedMove = false;
         Stop();
     }
 
@@ -69,6 +84,7 @@ public partial class PlayerController : CharacterBody2D
     public void Stop()
     {
         _pendingAction = null;
+        _hasQueuedMove = false;
         _ordered = false;
         _agent.TargetPosition = GlobalPosition;
         Velocity = Vector2.Zero;
@@ -87,9 +103,36 @@ public partial class PlayerController : CharacterBody2D
 
     public override void _PhysicsProcess(double delta)
     {
+        if (!NavigationReady) return;
+        if (_hasQueuedMove)
+        {
+            _hasQueuedMove = false;
+            var target = _queuedTarget; var action = _queuedAction; _queuedAction = null;
+            if (action != null) MoveToAndAct(target, action); else MoveTo(target);
+        }
         if (_agent.IsNavigationFinished())
         {
-            if (_ordered && GlobalPosition.DistanceTo(_agent.TargetPosition) > SafehouseLayout.InteractionRange * 1.6f) MovementFailed?.Invoke();
+            // A freshly baked navmesh can leave the agent latched "finished"
+            // with an empty path; nudge the target to force a re-query. Retries
+            // are spaced so a slow map sync isn't exhausted in a few frames.
+            if (_ordered && GlobalPosition.DistanceTo(_agent.TargetPosition) > SafehouseLayout.InteractionRange * 1.6f)
+            {
+                if (_repathAttempts < 12)
+                {
+                    _repathCooldown -= (float)delta;
+                    if (_repathCooldown <= 0)
+                    {
+                        _repathAttempts++;
+                        _repathCooldown = 0.12f;
+                        var target = _moveTarget;
+                        Velocity = Vector2.Zero;
+                        _agent.TargetPosition = GlobalPosition;
+                        _agent.TargetPosition = target;
+                    }
+                    return;
+                }
+                MovementFailed?.Invoke();
+            }
             _ordered = false;
             Velocity = Vector2.Zero;
             MoveAndSlide();

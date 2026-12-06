@@ -23,6 +23,8 @@ public partial class InteractionController
                 if(!EchoMission.Complete(run))return;
                 GameSession.Instance!.EmitChanged();CloseTopPanel();ShowEchoContract();
             });
+        if (RunnerMission.Available(run) && run.LocationId == "guild")
+            panel.AddButton(RunnerMission.Title, ShowRunnerContract);
         OpenPanel(panel);
     }
     public void ShowFilterRelay()
@@ -30,7 +32,7 @@ public partial class InteractionController
         var run=GameSession.Instance!.CurrentRun!;
         var text=run.Echo.Stage switch
         {
-            0=>"WILLOW GROVE · Air-filter relay\n\nThe guild service hatch is locked. Accept Echo in the Filters from Diane or your home PC after dealing with the woodland wisp.",
+            0=>"The guild service hatch is locked. You will need to speak to the guild if you want access.",
             1=>"The air-filter relay hums unevenly. Luminous ash has collected inside an intact filter. A corrupted maintenance guardian blocks the service hatch.\n\nInspect the relay to begin the repair.",
             2=>"The fan is intact: magical interference has locked the controls. A corrupted guardian is keeping it offline.\n\nYou may prepare the relay using your class training (one optional roll), or use the manual reset. Neither choice needs a particular equipped skill. The guardian must be disabled before the hatch can open.",
             3=>"The guardian is disabled. The service hatch is open. A maintenance recording is still playing inside the relay, beside an intact filter filled with luminous ash.",
@@ -38,7 +40,7 @@ public partial class InteractionController
         };
         if(run.Echo.Stage==2&&run.Echo.MethodAttempted)
             text+=run.Echo.Stabilized?"\n\nPreparation successful: guardian attack −2 for this encounter.":"\n\nPreparation failed: the guardian is alerted (+1 attack). You can still use the manual reset and finish the mission.";
-        var panel=CreatePanel("Willow grove · Air-filter relay",text);
+        var panel=CreatePanel("WILLOW GROVE - Air-filter relay",text);
         void Reopen(){GameSession.Instance!.EmitChanged();CloseTopPanel();ShowFilterRelay();}
         if(run.Echo.Stage==1)panel.AddButton("Inspect the relay",()=>{if(EchoMission.Inspect(run))Reopen();});
         if(run.Echo.Stage==2)

@@ -8,7 +8,7 @@ public partial class GuildHallRenderer : Node2D
     public override void _Draw()
     {
         DrawRect(new Rect2(-3000,-3000,7000,7000),new Color("14212b"));
-        for(int i=0;i<14;i++)for(int j=0;j<9;j++)
+        for(int i=0;i<GuildHallLayout.FloorI;i++)for(int j=0;j<GuildHallLayout.FloorJ;j++)
         {
             var corners=SafehouseLayout.TileDiamond(i,j);
             var c=new Color((i+j)%2==0?"59666b":"536167");
@@ -16,29 +16,50 @@ public partial class GuildHallRenderer : Node2D
             DrawPolyline(new[]{corners[0],corners[1],corners[2],corners[3],corners[0]},new Color("45575d"),.7f,true);
         }
         // A visible front fascia makes this a substantial room rather than a paper-thin floor.
-        FrontEdge(P(0,9),P(14,9),new Color("2b414b"));
-        FrontEdge(P(14,9),P(14,0),new Color("20343f"));
+        FrontEdge(P(0,GuildHallLayout.FloorJ),P(GuildHallLayout.FloorI,GuildHallLayout.FloorJ),new Color("2b414b"));
+        FrontEdge(P(GuildHallLayout.FloorI,GuildHallLayout.FloorJ),P(GuildHallLayout.FloorI,0),new Color("20343f"));
         // Reception apron and woven waiting/briefing mats establish separate grounded work areas.
-        Inset(8.3f,2.2f,11.8f,5.4f,new Color("4b5e60"),new Color("81918a"));
-        Inset(1.2f,3.8f,3.8f,6.1f,new Color("294a50"),new Color("8a8f71"));
-        Inset(11.1f,6.6f,13.8f,8.8f,new Color("2f5053"),new Color("92936f"));
-        // Woven teal runner through the entrance and toward registration.
-        FloorPatch(2.2f,5.9f,10.8f,7.5f,new Color("345454"));
-        FloorPatch(9.2f,3.8f,10.8f,7.5f,new Color("345454"));
-        DrawLine(P(3,6.05f),P(9,6.05f),new Color("a8956e"),1.5f,true);
-        DrawLine(P(3,7.35f),P(10.65f,7.35f),new Color("a8956e"),1.5f,true);
-        Wall(P(0,9),P(0,0));Wall(P(0,0),P(14,0));
-        Banner(P(0,4.8f),P(0,6.4f));Banner(P(8.5f,0),P(10,0));
+        Inset(8.5f,2.8f,12f,5.6f,new Color("4b5e60"),new Color("81918a"));
+        Inset(2.8f,9.2f,6.2f,11.8f,new Color("294a50"),new Color("8a8f71"));
+        Inset(11.3f,8.2f,14.6f,10.8f,new Color("2f5053"),new Color("92936f"));
+        // Woven teal runner from the entrance through to registration.
+        FloorPatch(9.2f,4.6f,10.8f,13.4f,new Color("345454"));
+        FloorPatch(10.8f,3.4f,12f,5f,new Color("345454"));
+        DrawLine(P(9.4f,5.2f),P(9.4f,13f),new Color("a8956e"),1.5f,true);
+        DrawLine(P(10.6f,5.2f),P(10.6f,13f),new Color("a8956e"),1.5f,true);
+        Wall(P(0,GuildHallLayout.FloorJ),P(0,0));Wall(P(0,0),P(GuildHallLayout.FloorI,0));
+        Banner(P(0,5),P(0,7));Banner(P(13,0),P(14.5f,0));
+        foreach(var board in GuildHallLayout.Boards) QuestBoard(board.Anchor);
         // Abstract brass guild compass inlay. Decorative, never a movement blocker.
-        var centre=P(7,4.4f);
+        var centre=P(9,7);
         DrawSetTransform(centre,0,new Vector2(1,.5f));
-        DrawArc(Vector2.Zero,35,0,Mathf.Tau,64,new Color("b9a77c"),2,true);
-        DrawPolyline(new[]{new Vector2(0,-27),new Vector2(9,-7),new Vector2(27,0),new Vector2(9,7),new Vector2(0,27),new Vector2(-9,7),new Vector2(-27,0),new Vector2(-9,-7),new Vector2(0,-27)},new Color("d7c397"),2,true);
+        DrawArc(Vector2.Zero,42,0,Mathf.Tau,64,new Color("b9a77c"),2,true);
+        DrawPolyline(new[]{new Vector2(0,-33),new Vector2(11,-8),new Vector2(33,0),new Vector2(11,8),new Vector2(0,33),new Vector2(-11,8),new Vector2(-33,0),new Vector2(-11,-8),new Vector2(0,-33)},new Color("d7c397"),2,true);
         DrawSetTransform(Vector2.Zero,0,Vector2.One);
         GroundShadows();
-        var door=CourtyardRenderer.Door;
+        var door=GuildHallLayout.Entrance;
         DrawColoredPolygon(new[]{door+new Vector2(-17,-8),door+new Vector2(17,8),door+new Vector2(17,-53),door+new Vector2(-17,-69)},new Color("253d48"));
         DrawPolyline(new[]{door+new Vector2(-17,-8),door+new Vector2(-17,-69),door+new Vector2(17,-53),door+new Vector2(17,8)},new Color("bea981"),3,true);
+    }
+    private void QuestBoard(Vector2 p)
+    {
+        DrawSetTransform(p+new Vector2(0,3),0,new Vector2(1,.35f));
+        DrawCircle(Vector2.Zero,28,new Color(0,0,0,.2f));
+        DrawSetTransform(Vector2.Zero,0,Vector2.One);
+        var top=p+new Vector2(0,-64);
+        DrawLine(p+new Vector2(-15,-2),top+new Vector2(-15,12),new Color("54432e"),4,true);
+        DrawLine(p+new Vector2(15,-2),top+new Vector2(15,12),new Color("54432e"),4,true);
+        DrawRect(new Rect2(top+new Vector2(-23,-4),new Vector2(46,50)),new Color("22333a"));
+        DrawRect(new Rect2(top+new Vector2(-19,0),new Vector2(15,11)),new Color("d8c9a0"));
+        DrawRect(new Rect2(top+new Vector2(4,0),new Vector2(15,11)),new Color("cbbd97"));
+        DrawRect(new Rect2(top+new Vector2(-19,15),new Vector2(15,20)),new Color("d8c9a0"));
+        DrawRect(new Rect2(top+new Vector2(4,15),new Vector2(15,11)),new Color("cbbd97"));
+        DrawRect(new Rect2(top+new Vector2(4,30),new Vector2(15,11)),new Color("d8c9a0"));
+        DrawCircle(top+new Vector2(-11,-7),2,new Color("7de0cb"));
+        DrawCircle(top+new Vector2(11,-7),2,new Color("e8c88e"));
+        DrawCircle(top+new Vector2(-11,8),2,new Color("e8c88e"));
+        DrawCircle(top+new Vector2(11,8),2,new Color("7de0cb"));
+        DrawPolyline(new[]{top+new Vector2(-23,-4),top+new Vector2(23,-4),top+new Vector2(23,46),top+new Vector2(-23,46),top+new Vector2(-23,-4)},new Color("b4a176"),2,true);
     }
     private void FrontEdge(Vector2 a,Vector2 b,Color colour)
     {

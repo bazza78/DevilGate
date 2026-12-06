@@ -5,6 +5,21 @@ namespace DevilGate.Scripts.World;
 public static class GuildHallLayout
 {
     public const string Atlas="res://Assets/Environment/guild-furniture-v2.png";
+    // The reception hall floor spans grid i 0..18, j 0..14 (twice the original area).
+    public const int FloorI=18;
+    public const int FloorJ=14;
+    /// <summary>Entrance door on the front (south) edge, left of centre.</summary>
+    public static Vector2 Entrance=>SafehouseLayout.Iso(10f,13.7f);
+    public static Vector2 ExitFocus=>Entrance+new Vector2(0,-20);
+    public static Vector2 ExitApproach=>SafehouseLayout.Iso(10f,12.3f);
+    /// <summary>Walkable outline inset one tile from the hall walls.</summary>
+    public static Vector2[] WalkPolygon=>new[]{SafehouseLayout.Iso(1,1),SafehouseLayout.Iso(17,1),SafehouseLayout.Iso(17,13),SafehouseLayout.Iso(1,13)};
+    /// <summary>Wall-mounted quest boards drawn by the renderer; approaches stay on open floor.</summary>
+    public sealed record QuestBoard(string Id,Vector2 Anchor,Vector2 Approach);
+    public static readonly QuestBoard[] Boards=
+    {
+        new("guild_quest_board_b",SafehouseLayout.Iso(11.8f,.7f),SafehouseLayout.Iso(11.8f,1.9f)),
+    };
     // Source pixels in each 512×512 atlas cell. The visible feet differ between cells;
     // a shared 94% pivot leaves several sprites suspended above their contact shadows.
     public sealed record GroundContact(Vector2 Pivot,Vector2[] Feet);
@@ -21,11 +36,11 @@ public static class GuildHallLayout
     public static readonly FurnitureLayout.Placement[] Furnishings=
     {
         new("reception",0,170,CourtyardRenderer.Contact+new Vector2(0,35),64,23),
-        new("contracts",1,138,SafehouseLayout.Iso(4,2),48,17),
-        new("waiting_bench",2,128,SafehouseLayout.Iso(2.5f,5),46,22),
-        new("equipment_display",3,110,SafehouseLayout.Iso(11.5f,1.5f),39,18),
-        new("records",4,105,SafehouseLayout.Iso(1.5f,2.5f),35,18),
-        new("briefing_table",5,130,SafehouseLayout.Iso(13,8),48,24),
+        new("contracts",1,138,SafehouseLayout.Iso(5f,1.4f),48,17),
+        new("waiting_bench",2,128,SafehouseLayout.Iso(4.5f,10.5f),46,22),
+        new("equipment_display",3,110,SafehouseLayout.Iso(15.5f,4.5f),39,18),
+        new("records",4,105,SafehouseLayout.Iso(2.2f,3.2f),35,18),
+        new("briefing_table",5,130,SafehouseLayout.Iso(13f,9.5f),48,24),
     };
     public static FurnitureLayout.Placement Contracts=>Furnishings.Single(p=>p.Id=="contracts");
 }

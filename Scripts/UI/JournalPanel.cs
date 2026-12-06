@@ -19,6 +19,11 @@ public partial class JournalPanel : PanelContainer, ICloseable
         if (r.Echo.Stage >= 2) lines.Add("✓ Grove relay inspected");
         if (r.Echo.Stage >= 3) lines.Add("✓ Guardian disabled · 15 XP collected");
         if (r.Echo.Stage >= 4) lines.Add("✓ Relay restored · Filter sample sealed");
+        if (RunnerMission.Available(r))
+        {
+            lines.Add("\n" + RunnerMission.Title + "\n" + RunnerMission.Objective(r));
+            if (r.Runner.Stage == RunnerStage.Complete) lines.Add(RunnerMission.AgreementSummary(r));
+        }
         lines.Add("\nFIRST CONNECTION · " + (r.InductionStage == 3 ? "Completed" : r.InductionStage > 0 ? "Accepted" : "Available"));
         lines.Add(InductionMission.Description(r));
         lines.Add("\nECHO CONTRACT · " + (r.Echo.Stage == 5 ? "Completed" : r.Echo.Stage > 0 ? "Accepted" : EchoMission.Available(r) ? "Available" : "Locked"));

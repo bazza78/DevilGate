@@ -34,6 +34,7 @@ public sealed class SaveData
     // Default completed preserves older saves and existing character factories.
     public string LocationId { get; set; } = "safehouse";
     public int InductionStage { get; set; }
+    public RunnerQuestState Runner { get; set; } = new();
     public EchoQuestState Echo {get;set;} = new();
     public WoodlandBattleState FilterBattle {get;set;} = new() {EnemyHp=24};
     public bool HasFilterSample => Echo.Stage==4;
@@ -41,6 +42,7 @@ public sealed class SaveData
     public bool MagicAwakened { get; set; }
     public string[] LearnedSpellIds { get; set; } = Array.Empty<string>();
     public bool GuildTerminalVisited { get; set; } = true;
+    public bool HomeComputerUsed { get; set; }
     public int CreationStage { get; set; } = 2;
     public bool WakingIntroductionSeen { get; set; } = true;
     public bool BattleHintDismissed { get; set; }
@@ -63,6 +65,7 @@ public sealed class SaveData
             ArchetypeId = c.ArchetypeId,
             GenderId = c.GenderId,
             HouseSceneId = run.LocationId,
+            Runner = run.Runner.Clone(),
             Echo=run.Echo.Clone(),
             FilterBattle=run.FilterBattle.Clone(),
             WoodlandBattle = run.WoodlandBattle.Clone(),
@@ -82,6 +85,7 @@ public sealed class SaveData
             ChestSlots = CloneSlots(run.Chest.Inventory),
             ChestGold = run.Chest.Gold,
             GuildTerminalVisited = run.GuildTerminalVisited,
+            HomeComputerUsed = run.HomeComputerUsed,
             CreationStage = run.CreationStage,
             WakingIntroductionSeen = run.WakingIntroductionSeen,
             BattleHintDismissed = run.BattleHintDismissed,
@@ -98,6 +102,7 @@ public sealed class SaveData
         var run = new RunState
         {
             CarriedGold = CarriedGold,
+            Runner = Runner.Clone(),
             Echo=Echo.Clone(),
             FilterBattle=FilterBattle.Clone(),
             WoodlandBattle = WoodlandBattle.Clone(),
@@ -106,6 +111,7 @@ public sealed class SaveData
             MagicAwakened = MagicAwakened,
             LearnedSpellIds = (string[])LearnedSpellIds.Clone(),
             GuildTerminalVisited = GuildTerminalVisited,
+            HomeComputerUsed = HomeComputerUsed,
             CreationStage = CreationStage,
             WakingIntroductionSeen = WakingIntroductionSeen,
             BattleHintDismissed = BattleHintDismissed,
