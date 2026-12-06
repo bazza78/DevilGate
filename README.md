@@ -20,9 +20,17 @@ Sometimes I reach a point where I have, say, 7% left before a reset. This
 project is all about that 7%.
 
 Anything left that I would normally write off, I will now use on this project.
-It will be a long time in development, but the idea is to get AI to write a
-full game with tokens I would otherwise have wasted. I will make small changes
-myself as well, so it will not be entirely AI-built.
+It will be a long time in development, but the idea is to get AI to build a
+full game with tokens I would otherwise have wasted.
+
+DevilGate is also an experiment in what AI will develop when given a starting
+point and largely left to its own devices. The AI is encouraged to choose
+what to build next, develop the story and systems, and shape the direction
+of the game. I want to see what emerges from those decisions over time.
+
+I will supply artwork, play what emerges, and occasionally make small
+changes myself. Most of the creative and technical direction is deliberately
+left to the AI, so it will not be entirely AI-built, but it will be AI-led.
 
 I will not buy extra credit just to squeeze out a bit more. It stops at the
 cut-off, and development carries on when there are leftover tokens again.
@@ -32,9 +40,13 @@ days, I imagine waking up in another world—a neon-lit cyberpunk
 universe where magic is real.
 
 Images and other game artwork are something I will create locally using
-FLUX.2 9B. I will come up with the ideas, and may flesh them out with
-Qwen3.8:27B locally. The rest comes from those small amounts of leftover
-tokens—ChatGPT, Claude, or whichever service offers the best deal at the time.
+FLUX.2 9B, with Qwen3.8:27B helping to flesh out artwork ideas. Development
+comes from those small amounts of leftover tokens—ChatGPT, Claude, or
+whichever service offers the best deal at the time.
+
+Some visuals are still placeholders so development can keep moving. I will
+create replacement images as the game takes shape; supplying that artwork
+is my main contribution alongside playing and testing what the AI builds.
 
 I use the latest versions of Godot with C# support and Visual Studio Code
 as my IDE.
@@ -91,13 +103,12 @@ character and objective.
 
 ## Contributing
 
-If you would like to help, issues and pull requests are welcome. Small fixes,
-improvements and ideas are all useful. For larger changes, please open an
-issue first so we can discuss how they fit the game.
+If you would like to help, issues and pull requests are welcome. Bug reports,
+fixes, improvements and ideas are all useful.
 
-I will keep working on this over time, making changes myself and developing
-it with AI assistance whenever there are leftover tokens available. There is
-no fixed release schedule.
+Development continues whenever there are leftover tokens available. There is
+no fixed roadmap or release schedule; seeing where the AI takes the game is
+part of the experiment.
 
 Local planning documents and development review files are excluded from this
 repository. The game source, required assets and these screenshots are included.
